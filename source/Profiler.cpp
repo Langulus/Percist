@@ -1,15 +1,15 @@
 ///                                                                           
-/// Langulus::Percist                                                        
+/// Langulus::Percist                                                         
 /// Copyright (c) 2025 Dimo Markov <team@langulus.com>                        
 /// Part of the Langulus framework, see https://langulus.com                  
 ///                                                                           
 /// SPDX-License-Identifier: MIT                                              
 ///                                                                           
 #include <Langulus/Profiler.hpp>
-#include <Langulus/Core/Assume.hpp>
+#include <Langulus/Assume.hpp>
 #include <fmt/chrono.h>
 
-#if not LANGULUS_FEATURE(PROFILING)
+#if not LANGULUS(PROFILING)
    #error This file shouldn't be built at all if LANGULUS_OPTION_PROFILING is disabled
 #endif
 
@@ -21,28 +21,24 @@ namespace Langulus::Percist
 
 
    /// Configure the profiler                                                 
-   ///   @param profiling_file - file to write results into                   
-   ///   @param interval - use zero to disable runtime writing to file        
+   ///   @param profiling_file file to write results into                     
+   ///   @param interval use zero to disable runtime writing to file          
    void State::Configure(String&& profiling_file, Time interval) noexcept {
-      output_file = ::std::forward<String>(profiling_file);
+      output_file = LglsFwd(profiling_file);
       output_interval = interval;
       last_output_timestamp = Clock::now();
    }
 
    /// Begin a scoped measurement                                             
-   ///   @param n - the name of the measurement, usually the function name    
-   ///   @param b - the build configuration (should be inline-generated)      
+   ///   @param n the name of the measurement, usually the function name      
+   ///   @param b the build configuration (should be inline-generated)        
    ///   @return the auto-stopper                                             
    auto State::Start(String&& n, Build&& b) -> Stopper {
       auto stack = main;
       if (not stack) {
          // First measurement is always the master measurement          
          // Place it in your main function                              
-         main = new Measurement (
-            ::std::forward<String>(n),
-            ::std::forward<Build>(b),
-            nullptr
-         );
+         main = new Measurement (LglsFwd(n), LglsFwd(b), nullptr);
          return main;
       }
 
@@ -55,14 +51,8 @@ namespace Langulus::Percist
          stack = stack->child;
       }
 
-      LANGULUS_ASSUME(DevAssumes, not stack->child,
-         "A measurement already has children"
-      );
-      stack->child = new Measurement {
-         ::std::forward<String>(n),
-         ::std::forward<Build>(b),
-         stack
-      };
+      LglsAssumeDev(not stack->child, "A measurement already has children");
+      stack->child = new Measurement {LglsFwd(n), LglsFwd(b), stack};
       return stack->child;
    }
 
@@ -72,11 +62,10 @@ namespace Langulus::Percist
    }
 
    /// Dump the results into a text file                                      
-   ///   @param b - the build configuration (should be inline-generated)      
    void State::DumpProfilerResults() const {
       LglsProfile();
-      const auto now = ::std::chrono::system_clock::to_time_t(::std::chrono::system_clock::now());
-      const auto timestamp = fmt::format("{:%F %T %Z}", fmt::localtime(now));
+      const auto now = std::chrono::floor<std::chrono::seconds>(std::chrono::system_clock::now());
+      const auto timestamp = fmt::format("{:%F %T} UTC", now);
 
       std::ofstream out;
       out.open(output_file, ::std::ios::out | ::std::ios::trunc);
@@ -118,9 +107,9 @@ namespace Langulus::Percist
    }
 
    /// Compile a measurement into the results                                 
-   ///   @param b - the measurement to compile                                
+   ///   @param b the measurement to compile                                  
    void State::Compile(Measurement* b) {
-      LANGULUS_ASSUME(DevAssumes, not b->child,
+      LglsAssumeDev(not b->child,
          "A measurement (", b->name, ") still has a child running (", b->child->name,"), "
          "they should be compiled first when they go out of scope! "
          "Are they on different threads maybe?"
@@ -208,7 +197,7 @@ namespace Langulus::Percist
       , start  {Clock::now()}
       , end    {start}
       , parent {p} {
-      LANGULUS_ASSUME(DevAssumes, not parent or not parent->child,
+      LglsAssumeDev(not parent or not parent->child,
          "A parent already has a child"
       );
    }
@@ -220,7 +209,7 @@ namespace Langulus::Percist
    }
 
    /// Compile a measurement into a Result                                    
-   ///   @param m - the measurement to compile                                
+   ///   @param m the measurement to compile                                  
    State::Result::Result(const Measurement& m) {
       name = m.name;
       build = m.build;
@@ -234,7 +223,7 @@ namespace Langulus::Percist
    }
 
    /// Compile a measurement into an already existing Result                  
-   ///   @param m - the measurement to compile                                
+   ///   @param m the measurement to compile                                  
    void State::Result::Integrate(const Measurement& m) {
       if (not m.ended) {
          if (samples == 0)
@@ -262,8 +251,8 @@ namespace Langulus::Percist
    }
    
    /// Write a result as HTML                                                 
-   ///   @param out - file to write to                                        
-   ///   @param parent - parent result for contextualizing data               
+   ///   @param out file to write to                                          
+   ///   @param parent parent result for contextualizing data                 
    void State::Result::Dump(::std::ofstream& out, const Result* parent) const {
       // Write name and build                                           
       const Real hot = parent ? RealMs(total) / RealMs(parent->total) : 1_real;

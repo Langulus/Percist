@@ -8,8 +8,8 @@
 #pragma once
 #include <Langulus/Core.hpp>
 
-#if not LANGULUS_FEATURE(PROFILING)
-   #error This file shouldn't be included if LANGULUS_FEATURE_PROFILING is disabled
+#if not LANGULUS(PROFILING)
+   #error This file shouldn't be included if LANGULUS_OPTION_PROFILING is disabled
 #endif
 
 #if defined(LANGULUS_EXPORT_ALL) or defined(LANGULUS_EXPORT_PERCIST)

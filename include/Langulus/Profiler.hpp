@@ -6,7 +6,7 @@
 /// SPDX-License-Identifier: MIT                                              
 ///                                                                           
 #pragma once
-#include <Langulus/Core.hpp>
+#include <Langulus/Percist/Export.hpp>
 
 #if LANGULUS(BENCHMARK) or LANGULUS(PROFILING)
 	#include <ctrack.hpp>
@@ -27,7 +27,7 @@
 
 #if LANGULUS(PROFILING)
 #include <Langulus/Logger.hpp>
-#include "Percist/Build.hpp"
+#include <Langulus/Percist/Build.hpp>
 #include <chrono>
 #include <string>
 #include <vector>
@@ -53,7 +53,6 @@ namespace Langulus::Percist
 
    ///                                                                        
    /// The profiler state object, keeping track of running measurements       
-   ///                                                                        
    struct State {
       struct Measurement;
       struct Result;
@@ -87,7 +86,6 @@ namespace Langulus::Percist
 
    ///                                                                        
    /// A single measurement                                                   
-   ///                                                                        
    struct State::Measurement {
    protected:
       friend struct State;
@@ -110,7 +108,6 @@ namespace Langulus::Percist
 
    ///                                                                        
    /// Auto measurement stopper on scope end                                  
-   ///                                                                        
    struct State::Stopper {
    private:
       Measurement* measurement = nullptr;
@@ -143,7 +140,6 @@ namespace Langulus::Percist
 
    ///                                                                        
    /// A compiled result                                                      
-   ///                                                                        
    struct State::Result {
       String name;
       Build build;

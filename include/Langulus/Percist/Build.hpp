@@ -8,16 +8,16 @@
 #pragma once
 #include <Langulus/Core.hpp>
 #include <bitset>
+#include <bit>
 
-#if not LANGULUS_FEATURE(PROFILING)
-   #error This file shouldn't be included if LANGULUS_FEATURE_PROFILING is disabled
+#if not LANGULUS(PROFILING)
+   #error This file shouldn't be included if LANGULUS_OPTION_PROFILING is disabled
 #endif
 
 namespace Langulus::Percist
 {
    ///                                                                        
    /// A build configuration                                                  
-   ///                                                                        
    #pragma pack(push, 1)
    struct Build {
       enum Property {
@@ -202,11 +202,6 @@ namespace Langulus::Percist
       //                                                                
       bitness = Bitness;
       alignment = Alignment;
-
-      //                                                                
-      if constexpr (BigEndianMachine != LittleEndianMachine)
-         endianness = BigEndianMachine ? 1 : 2;
-      else
-         endianness = 0;
+      endianness = static_cast<uint8_t>(::std::endian::native);
    }
 }

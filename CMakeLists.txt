@@ -12,6 +12,7 @@ if (PROJECT_IS_TOP_LEVEL OR NOT LANGULUS)
    set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${PROJECT_BINARY_DIR}/lib)
    include(LangulusUtilities.cmake)
    fetch_langulus_module(Logger GIT_TAG wip)
+   fetch_langulus_module(CT GIT_TAG wip)
 endif()
 
 # Build and install Tester library											
@@ -30,6 +31,7 @@ target_include_directories(LangulusPercist
 
 target_link_libraries(LangulusPercist
    PUBLIC   LangulusLogger
+            LangulusCT
 )
 
 # Include profiler                                                            
