@@ -6,7 +6,7 @@
 /// SPDX-License-Identifier: MIT                                              
 ///                                                                           
 #pragma once
-#include <Langulus/Percist/Export.hpp>
+#include <Langulus/Core.hpp>
 
 #if LANGULUS(BENCHMARK) or LANGULUS(PROFILING)
 	#include <ctrack.hpp>
@@ -27,6 +27,7 @@
 
 #if LANGULUS(PROFILING)
 #include <Langulus/Logger.hpp>
+#include <Langulus/Percist/Export.hpp>
 #include <Langulus/Percist/Build.hpp>
 #include <chrono>
 #include <string>
