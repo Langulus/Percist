@@ -1,5 +1,6 @@
 include(FetchContent)
 
+if(NOT COMMAND fetch_langulus_module)
 # Utility for fetching langulus libraries using FetchContent                  
 function(fetch_langulus_module NAME GIT_TAG TAG)
    if(NOT TARGET "Langulus${NAME}")
@@ -38,7 +39,9 @@ function(fetch_langulus_module NAME GIT_TAG TAG)
       FetchContent_MakeAvailable(Langulus${NAME})
    endif()
 endfunction()
+endif()
 
+if(NOT COMMAND fetch_external_module)
 # Utility for fetching external libraries using FetchContent                  
 function(fetch_external_module NAME GIT_REPOSITORY REPO GIT_TAG TAG)
     if(NOT DEFINED LANGULUS_EXTERNAL_DIRECTORY)
@@ -74,3 +77,4 @@ function(fetch_external_module NAME GIT_REPOSITORY REPO GIT_TAG TAG)
    set(${NAME}_SOURCE_DIR "${${LOWERCASE_NAME}_SOURCE_DIR}" CACHE INTERNAL "${NAME} source directory")
    set(${NAME}_BINARY_DIR "${${LOWERCASE_NAME}_BINARY_DIR}" CACHE INTERNAL "${NAME} binary directory")
 endfunction()
+endif()
