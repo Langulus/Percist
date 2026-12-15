@@ -15,25 +15,6 @@ if (PROJECT_IS_TOP_LEVEL OR NOT LANGULUS)
    fetch_langulus_module(CT GIT_TAG wip)
 endif()
 
-# Build and install Tester library											
-add_langulus_library(LangulusPercist
-   SOURCES  $<TARGET_OBJECTS:LangulusLogger>
-            $<$<BOOL:${LANGULUS_OPTION_PROFILING}>:source/Profiler.cpp>  
-)
-
-target_compile_definitions(LangulusPercist
-   PRIVATE  LANGULUS_EXPORT_ALL
-)
-
-target_include_directories(LangulusPercist
-   PUBLIC   include
-)
-
-target_link_libraries(LangulusPercist
-   PUBLIC   LangulusLogger
-            LangulusCT
-)
-
 # Include profiler                                                            
 if (LANGULUS_OPTION_BENCHMARK OR LANGULUS_OPTION_PROFILING)
    fetch_external_module(
@@ -42,6 +23,14 @@ if (LANGULUS_OPTION_BENCHMARK OR LANGULUS_OPTION_PROFILING)
        GIT_TAG         persistence
        GIT_SHALLOW     TRUE
    )
-   target_link_libraries(LangulusPercist PUBLIC ctrack)
+   list(APPEND PERCIST_LIBRARIES ctrack)
 endif()
 
+add_langulus_component(LangulusPercist
+   EMPTY
+   SOURCES $<$<BOOL:${LANGULUS_OPTION_PROFILING}>:source/Profiler.cpp>
+   INCLUDE_DIRECTORIES include
+   COMPONENTS LangulusLogger
+   INTERFACES LangulusCT
+   LIBRARIES ${PERCIST_LIBRARIES}
+)
